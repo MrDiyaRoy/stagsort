@@ -16,6 +16,18 @@
 #include <string>
 #include <vector>
 
+#if defined(_MSC_VER)
+#define STAGSORT_CHECK(expr)                                                  \
+    __pragma(warning(push))                                                   \
+    __pragma(warning(disable: 4127))                                          \
+    do {                                                                      \
+        if (!(expr)) {                                                        \
+            std::cerr << "CHECK FAILED: " #expr " (" << __LINE__ << ")\n";    \
+            std::abort();                                                     \
+        }                                                                     \
+    } while (0)                                                               \
+    __pragma(warning(pop))
+#else
 #define STAGSORT_CHECK(expr)                                                  \
     do {                                                                      \
         if (!(expr)) {                                                        \
@@ -23,6 +35,7 @@
             std::abort();                                                     \
         }                                                                     \
     } while (0)
+#endif
 
 namespace {
 
