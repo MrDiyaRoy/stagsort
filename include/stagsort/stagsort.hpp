@@ -1,5 +1,10 @@
 #pragma once
 
+// MSVC uses __restrict; GCC/Clang use __restrict__.
+#if defined(_MSC_VER) && !defined(__restrict__)
+#define __restrict__ __restrict
+#endif
+
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
