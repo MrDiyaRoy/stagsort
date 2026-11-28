@@ -1,5 +1,8 @@
 # stagsort
 
+[![CI](https://github.com/MrDiyaRoy/stagsort/actions/workflows/ci.yml/badge.svg)](https://github.com/MrDiyaRoy/stagsort/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 A fast, single-header **C++17** hybrid sorting library combining **O(1)/linear adaptive structure detection**, **staggered L1/L2 cache-blocked radix sort**, and an **in-place 3-scale block-quicksort fallback** (`stagsort::sort_in_place`).
 
 Designed as a drop-in replacement for `std::sort(first, last)` across integers (`int8`–`uint64`), IEEE-754 floating-point (`float`, `double`), `std::string`, structs, move-only types, and custom comparators.
