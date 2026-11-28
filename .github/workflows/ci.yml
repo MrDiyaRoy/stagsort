@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  linux:
+    name: Linux (${{ matrix.compiler }}, C++${{ matrix.std }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [ g++-13, g++-14, clang++-18 ]
+        std: [ 17, 20 ]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install compiler
+        run: |
+          sudo apt-get update
+          if [ "${{ matrix.compiler }}" = "g++-14" ]; then sudo apt-get install -y g++-14; fi
+          if [ "${{ matrix.compiler }}" = "clang++-18" ]; then sudo apt-get install -y clang-18; fi
+      - name: Configure & Build
+        run: |
+          CXX=${{ matrix.compiler }} cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=${{ matrix.std }} -DSTAGSORT_BUILD_BENCHMARKS=ON
+          cmake --build build -j
+      - name: Run CTest
+        run: ctest --test-dir build --output-on-failure
+
+  sanitizers:
+    name: Linux Sanitizers (ASan/UBSan & TSan)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: ASan + UBSan
+        run: |
+          cmake -B build-san -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
+          cmake --build build-san -j
+          ctest --test-dir build-san --output-on-failure
+      - name: TSan
+        run: |
+          cmake -B build-tsan -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_FLAGS="-fsanitize=thread"
+          cmake --build build-tsan -j
+          setarch x86_64 -R ctest --test-dir build-tsan --output-on-failure
+
+  windows:
+    name: Windows MSVC
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure & Build
+        run: |
+          cmake -B build -DSTAGSORT_BUILD_BENCHMARKS=ON
+          cmake --build build --config Release
+      - name: Run CTest
+        run: ctest --test-dir build -C Release --output-on-failure
+
+  macos:
+    name: macOS Clang
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure & Build
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DSTAGSORT_BUILD_BENCHMARKS=ON
+          cmake --build build -j
+      - name: Run CTest
+        run: ctest --test-dir build --output-on-failure
